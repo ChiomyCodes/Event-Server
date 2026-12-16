@@ -9,18 +9,25 @@ import {
 } from "../controller/adminController.js";
 import { authenticate } from "../middleware/authenticate.js";
 import { authorize } from "../middleware/authorize.js";
+import { RolePermissions } from "../permissions/rolePermission.js";
+import { Permissions } from "../permissions/permission.js";
 
 adminRoutes.post(
   "/login-admin",
 
   loginAdmin,
 );
-adminRoutes.get("/all-users", authenticate, authorize("admin"), getAllUsers);
+adminRoutes.get(
+  "/all-users",
+  authenticate,
+  authorize(Permissions.VIEW_USERS),
+  getAllUsers,
+);
 adminRoutes.delete(
   "/delete-user/:userId",
 
   authenticate,
-  authorize("admin"),
+  authorize(Permissions.DELETE_USER),
   deleteUser,
 );
 adminRoutes.get("/all-requests", getAllRequests);
@@ -28,7 +35,7 @@ adminRoutes.get("/all-requests", getAllRequests);
 adminRoutes.patch(
   "/:requestId/approve",
   authenticate,
-  authorize("admin"),
+  authorize(Permissions.APPROVE_REQUEST),
   promoteToOrganizer,
 );
 
