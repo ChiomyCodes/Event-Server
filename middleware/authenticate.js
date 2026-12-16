@@ -1,7 +1,8 @@
 import { verifyToken } from "../utils/jwt.js";
 import { isBlacklisted } from "../utils/tokenBlacklist.js";
+import User from "../model/usersModel.js";
 
-export function authenticate(req, res, next) {
+export const authenticate = async (req, res, next) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -18,12 +19,17 @@ export function authenticate(req, res, next) {
     });
   }
 
-  const user = verifyToken(token);
+  const decoded = verifyToken(token);
+  console.log(decoded);
+
+  const user = await User.findById(decoded.id);
+
   if (!user) {
     return res.status(401).json({
       message: "Invalid token",
     });
   }
   req.user = user;
+
   next();
-}
+};
